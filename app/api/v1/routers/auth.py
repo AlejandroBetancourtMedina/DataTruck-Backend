@@ -1,6 +1,12 @@
+
 from fastapi import APIRouter, Depends
 
-from app.core.security import get_current_user
+from app.core.authorization import (
+    obtener_usuario_actual,
+    requerir_roles
+)
+
+from app.models import Usuario
 
 
 router = APIRouter(
@@ -10,12 +16,32 @@ router = APIRouter(
 
 
 @router.get("/me")
-def me(current_user: dict = Depends(get_current_user)):
+def me(
+    usuario: Usuario = Depends(obtener_usuario_actual)
+):
 
     return {
         "authenticated": True,
         "user": {
-            "id": current_user.get("sub"),
-            "username": current_user.get("username")
+            "id": str(usuario.cognito_sub),
+            "username": usuario.nombre_usuario,
+            "usuario_id": usuario.id,
+            "nombres": usuario.nombres,
+            "apellidos": usuario.apellidos,
+            "rol": usuario.rol.codigo,
+            "activo": usuario.activo
         }
+    }
+
+
+@router.get("/admin/check")
+def verificar_administrador(
+    usuario: Usuario = Depends(
+        requerir_roles("SUPERADMINISTRADOR")
+    )
+):
+
+    return {
+        "authorized": True,
+        "message": "Acceso administrativo autorizado."
     }
