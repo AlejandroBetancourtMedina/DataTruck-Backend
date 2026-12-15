@@ -1,5 +1,5 @@
 from functools import lru_cache
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     #USUARIO IAM AWS - CREDENCIALES DEL BACKEND
     AWS_ACCESS_KEY_ID: str
     AWS_SECRET_ACCESS_KEY: SecretStr
+
+    # Orígenes exactos del frontend web, como arreglo JSON en el entorno.
+    CORS_ORIGINS: list[str] = Field(default_factory=list)
 
     # AWS Cognito
     AWS_REGION: str
